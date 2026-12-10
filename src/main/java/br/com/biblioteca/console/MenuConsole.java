@@ -1,3 +1,12 @@
+package br.com.biblioteca.console;
+
+import br.com.biblioteca.aplicacao.CirculacaoServico;
+import br.com.biblioteca.aplicacao.LivroServico;
+import br.com.biblioteca.aplicacao.repositorio.FalhaArmazenamento;
+import br.com.biblioteca.dominio.DadosCadastro;
+import br.com.biblioteca.dominio.Emprestimo;
+import br.com.biblioteca.dominio.Leitor;
+import br.com.biblioteca.dominio.Livro;
 import java.io.PrintStream;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -43,6 +52,7 @@ public final class MenuConsole {
                         case 9 -> consultarLeitor();
                         case 10 -> historicoPorLivro();
                         case 11 -> historicoPorLeitor();
+                        case 12 -> editar();
                         default -> saida.println("Opção inválida.");
                     }
                 } catch (IllegalArgumentException | IllegalStateException | FalhaArmazenamento e) {
@@ -68,10 +78,11 @@ public final class MenuConsole {
         saida.println("9. Consultar leitor");
         saida.println("10. Histórico por livro");
         saida.println("11. Histórico por leitor");
+        saida.println("12. Editar livro");
     }
 
     private void cadastrar() {
-        int id = lerInteiro("ID do livro: ");
+        int id = lerIdLivro("ID do livro: ");
         String titulo = lerTexto("Título: ");
         String autor = lerTexto("Autor: ");
         String categoria = lerTexto("Categoria: ");
@@ -90,20 +101,30 @@ public final class MenuConsole {
     }
 
     private void pesquisar() {
-        Livro livro = servico.buscar(lerInteiro("ID do livro para pesquisar: "));
+        Livro livro = servico.buscar(lerIdLivro("ID do livro para pesquisar: "));
         exibirCabecalho();
         exibirLivro(livro);
     }
 
+    private void editar() {
+        Livro livro = servico.buscar(lerIdLivro("ID do livro para editar: "));
+        saida.println("Pressione Enter para manter o valor atual.");
+        String titulo = lerEdicao("Título", livro.getTitulo());
+        String autor = lerEdicao("Autor", livro.getAutor());
+        String categoria = lerEdicao("Categoria", livro.getCategoria());
+        servico.editar(livro.getId(), titulo, autor, categoria);
+        saida.println("Livro atualizado com sucesso!");
+    }
+
     private void emprestar() {
-        int livroId = lerInteiro("ID do livro para emprestar: ");
+        int livroId = lerIdLivro("ID do livro para emprestar: ");
         int leitorId = lerInteiro("ID do leitor: ");
         circulacao.emprestar(livroId, leitorId);
         saida.println("Empréstimo realizado com sucesso!");
     }
 
     private void devolver() {
-        circulacao.devolver(lerInteiro("ID do livro para devolver: "));
+        circulacao.devolver(lerIdLivro("ID do livro para devolver: "));
         saida.println("Devolução realizada com sucesso!");
     }
 
@@ -120,7 +141,7 @@ public final class MenuConsole {
     }
 
     private void historicoPorLivro() {
-        int id = lerInteiro("ID do livro: ");
+        int id = lerIdLivro("ID do livro: ");
         exibirHistorico(circulacao.historicoPorLivro(id));
     }
 
@@ -145,14 +166,14 @@ public final class MenuConsole {
     }
 
     private void excluir() {
-        int id = lerInteiro("ID do livro para excluir: ");
+        int id = lerIdLivro("ID do livro para excluir: ");
         Livro livro = servico.buscar(id);
         String resposta = lerLinha("Excluir \"" + livro.getTitulo() + "\"? (s/n): ");
         if (!resposta.equalsIgnoreCase("s")) {
             saida.println("Exclusão cancelada.");
             return;
         }
-        servico.excluir(id);
+        servico.excluir(id, livro.getTitulo());
         saida.println("Livro excluído com sucesso!");
     }
 
@@ -168,13 +189,22 @@ public final class MenuConsole {
                 livro.isEmprestado() ? "Emprestado" : "Disponível");
     }
 
-    private String lerLinha(String mensagem) {
+    private String lerEntrada(String mensagem) {
         saida.print(mensagem);
         saida.flush();
         if (!entrada.hasNextLine()) {
             throw new FimDaEntrada();
         }
-        return entrada.nextLine().strip();
+        return entrada.nextLine();
+    }
+
+    private String lerLinha(String mensagem) {
+        return lerEntrada(mensagem).strip();
+    }
+
+    private String lerEdicao(String campo, String valorAtual) {
+        String valor = lerLinha(campo + " [" + valorAtual + "]: ");
+        return valor.isEmpty() ? valorAtual : valor;
     }
 
     private int lerInteiro(String mensagem) {
@@ -183,6 +213,16 @@ public final class MenuConsole {
                 return Integer.parseInt(lerLinha(mensagem));
             } catch (NumberFormatException e) {
                 saida.println("Digite um número inteiro válido.");
+            }
+        }
+    }
+
+    private int lerIdLivro(String mensagem) {
+        while (true) {
+            try {
+                return DadosCadastro.converterId(lerEntrada(mensagem));
+            } catch (IllegalArgumentException e) {
+                saida.println(e.getMessage());
             }
         }
     }

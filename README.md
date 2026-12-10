@@ -1,6 +1,6 @@
 # Sistema de Gerenciamento de Biblioteca
 
-Projeto Java com catálogo no navegador e operações de livros, leitores e empréstimos pelo terminal. Os dois modos usam o acervo SQLite.
+Projeto Java com um MVP web de cadastro, consulta, edição e exclusão de livros. A interface de terminal também oferece operações de leitores e empréstimos. Os dois modos usam o acervo SQLite.
 
 ## Funcionalidades
 
@@ -15,12 +15,15 @@ Projeto Java com catálogo no navegador e operações de livros, leitores e empr
 9. Consultar leitor pelo ID.
 10. Consultar empréstimos pelo ID do livro.
 11. Consultar empréstimos pelo ID do leitor.
+12. Editar título, autor e categoria de um livro.
 
 ### Regras
 
 - Um livro novo começa disponível.
 - IDs são inteiros positivos e únicos dentro do próprio cadastro de livros ou leitores.
-- Título, autor e categoria são obrigatórios. Espaços nas extremidades são removidos.
+- Digite o ID do livro apenas com dígitos de 0 a 9. O valor deve estar entre 1 e 2.147.483.647.
+- Título, autor e categoria são textos obrigatórios. Acentos, pontuação e dígitos fazem parte do texto em valores como o título `1984`. Espaços nas extremidades são removidos.
+- A edição mantém o ID, a ordem de cadastro e a situação do empréstimo.
 - O título aceita até 200 caracteres (unidades UTF-16). Autor, categoria e nome do leitor aceitam até 120.
 - Caracteres de controle não são aceitos nos atributos.
 - Um livro emprestado não pode ser emprestado novamente nem excluído antes da devolução.
@@ -40,32 +43,42 @@ Ao abrir um acervo existente, o programa cria as tabelas de leitores e emprésti
 ```text
 biblioteca-java/
 ├── src/
-│   ├── Livro.java
-│   ├── LivroServico.java
-│   ├── RepositorioLivro.java
-│   ├── RepositorioLivroMemoria.java
-│   ├── RepositorioLivroSqlite.java
-│   ├── Leitor.java
-│   ├── Emprestimo.java
-│   ├── CirculacaoServico.java
-│   ├── RepositorioCirculacao.java
-│   ├── RepositorioCirculacaoSqlite.java
-│   ├── BancoBibliotecaSqlite.java
-│   ├── EsquemaBibliotecaSqlite.java
-│   ├── DadosCadastro.java
-│   ├── FalhaArmazenamento.java
-│   ├── MenuConsole.java
-│   ├── LibraryManagementSystem.java
-│   ├── BibliotecaWeb.java
-│   ├── CatalogoWebController.java
-│   └── main/resources/
-│       ├── application.properties
-│       ├── static/
-│       └── templates/
-├── test/
-│   ├── CatalogoWebTest.java
-│   └── TesteSistemaBiblioteca.java
-├── codigo-original.md
+│   ├── main/
+│   │   ├── java/br/com/biblioteca/
+│   │   │   ├── BibliotecaWeb.java
+│   │   │   ├── LibraryManagementSystem.java
+│   │   │   ├── aplicacao/
+│   │   │   │   ├── CirculacaoServico.java
+│   │   │   │   ├── LivroServico.java
+│   │   │   │   └── repositorio/
+│   │   │   │       ├── FalhaArmazenamento.java
+│   │   │   │       ├── RepositorioCirculacao.java
+│   │   │   │       └── RepositorioLivro.java
+│   │   │   ├── console/
+│   │   │   │   └── MenuConsole.java
+│   │   │   ├── dominio/
+│   │   │   │   ├── DadosCadastro.java
+│   │   │   │   ├── Emprestimo.java
+│   │   │   │   ├── Leitor.java
+│   │   │   │   └── Livro.java
+│   │   │   ├── persistencia/sqlite/
+│   │   │   │   ├── BancoBibliotecaSqlite.java
+│   │   │   │   ├── EsquemaBibliotecaSqlite.java
+│   │   │   │   ├── RepositorioCirculacaoSqlite.java
+│   │   │   │   └── RepositorioLivroSqlite.java
+│   │   │   └── web/
+│   │   │       └── CatalogoWebController.java
+│   │   └── resources/
+│   │       ├── application.properties
+│   │       ├── static/
+│   │       └── templates/
+│   └── test/java/br/com/biblioteca/
+│       ├── CatalogoWebTest.java
+│       ├── RepositorioLivroMemoria.java
+│       └── TesteSistemaBiblioteca.java
+├── docs/
+│   └── codigo-original.md
+├── AGENTS.md
 ├── pom.xml
 ├── .mvn/wrapper/maven-wrapper.properties
 ├── mvnw
@@ -77,9 +90,9 @@ biblioteca-java/
 | Arquivo | Responsabilidade |
 | --- | --- |
 | Livro.java | Entidade imutável, validação e transições de empréstimo. |
-| LivroServico.java | Regras de cadastro, pesquisa, listagem e exclusão de livros. |
+| LivroServico.java | Regras de cadastro, pesquisa, listagem, edição e exclusão de livros. |
 | RepositorioLivro.java | Interface que define como salvar, buscar, listar e excluir. |
-| RepositorioLivroMemoria.java | Implementação do armazenamento usando LinkedHashMap. |
+| RepositorioLivroMemoria.java | Implementação do armazenamento em memória para os testes, usando LinkedHashMap. |
 | RepositorioLivroSqlite.java | Catálogo em SQLite e consulta de disponibilidade. |
 | Leitor.java e Emprestimo.java | Cadastro do leitor e registro de circulação. |
 | CirculacaoServico.java | Casos de uso de leitores, empréstimos, devoluções e histórico. |
@@ -90,10 +103,10 @@ biblioteca-java/
 | MenuConsole.java | Leitura, formatação, mensagens e interação pelo terminal. |
 | LibraryManagementSystem.java | Método main e montagem das dependências. |
 | BibliotecaWeb.java e CatalogoWebController.java | Inicialização local do Spring Boot e rotas do catálogo. |
-| main/resources | Páginas Thymeleaf, estilos e configuração local da aplicação web. |
+| src/main/resources | Páginas Thymeleaf, estilos e configuração local da aplicação web. |
 | TesteSistemaBiblioteca.java | Testes automatizados de modelo, serviço, armazenamento e integração do menu. |
-| CatalogoWebTest.java | Testes de navegação, cadastro, busca e tratamento de falhas na interface web. |
-| codigo-original.md | Código enviado inicialmente e versão anterior preservados para comparação. |
+| CatalogoWebTest.java | Testes de cadastro, busca, edição, exclusão e tratamento de falhas na interface web. |
+| [docs/codigo-original.md](docs/codigo-original.md) | Código enviado inicialmente e versão anterior preservados para comparação. |
 
 ## Como executar
 
@@ -107,7 +120,7 @@ Na pasta que contém o `pom.xml`, rode:
 ./mvnw -q spring-boot:run
 ```
 
-Abra o catálogo no navegador para consultar os livros por ID, verificar a disponibilidade e cadastrar novos títulos. A aplicação escuta no endereço local e usa o arquivo `biblioteca.db` da pasta do projeto. [Abrir catálogo](http://127.0.0.1:8080/)
+Abra o catálogo para buscar livros por ID, verificar a disponibilidade e cadastrar novos títulos. Use **Editar** na linha do livro para alterar título, autor e categoria. Para remover um livro disponível, escolha **Excluir** e confirme na página que identifica o livro. A aplicação usa o arquivo `biblioteca.db` da pasta do projeto. [Abrir catálogo](http://127.0.0.1:8080/)
 
 Se você usa o VS Code via Flatpak e instalou o JDK no sistema, inicie o catálogo pelo terminal integrado com o Java do sistema:
 
@@ -151,7 +164,7 @@ Execute os comandos na pasta que contém o `pom.xml`. Para guardar o catálogo e
 Saída final esperada:
 
 ```text
-RESULTADO: 28 testes aprovados.
+RESULTADO: 32 testes aprovados.
 ```
 
 Os cenários de catálogo rodam com repositórios em memória e SQLite. Os testes de menu e circulação usam arquivos temporários e verificam a atualização de um banco do Nível 3, a reabertura, a concorrência e a recuperação após falhas reais de gravação. A suíte também executa os testes web em bancos temporários.
@@ -181,6 +194,8 @@ O `main` monta os serviços com os repositórios SQLite. A circulação valida o
 O SQLite registra a ordem em uma coluna própria. Atualizar o estado de um livro mantém sua posição, e cadastrar novamente um ID excluído coloca o novo registro no fim do catálogo. Em memória, o `LinkedHashMap` oferece o mesmo comportamento. As duas implementações devolvem listas imutáveis.
 
 ### Os dez princípios aplicados
+
+O [padrão de desenvolvimento da Biblioteca](AGENTS.md) detalha como aplicar estes princípios em todo o projeto.
 
 | Princípio | Implementação |
 | --- | --- |

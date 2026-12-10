@@ -1,3 +1,9 @@
+package br.com.biblioteca;
+
+import br.com.biblioteca.aplicacao.LivroServico;
+import br.com.biblioteca.persistencia.sqlite.BancoBibliotecaSqlite;
+import br.com.biblioteca.persistencia.sqlite.RepositorioLivroSqlite;
+import br.com.biblioteca.web.CatalogoWebController;
 import java.nio.file.Path;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;

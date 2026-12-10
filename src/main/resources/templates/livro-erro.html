@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{estrutura :: pagina('Catálogo', ~{::conteudo})}">
+<body>
+<main id="conteudo" class="container conteudo conteudo-formulario" tabindex="-1" th:fragment="conteudo">
+    <div class="titulo-pagina">
+        <h1>Catálogo de livros</h1>
+    </div>
+    <div class="painel cadastro">
+        <p class="aviso aviso-erro" role="alert" th:text="${mensagem}" tabindex="-1" data-focar></p>
+        <a class="botao botao-secundario" th:href="@{/livros}">Voltar ao catálogo</a>
+    </div>
+</main>
+</body>
+</html>

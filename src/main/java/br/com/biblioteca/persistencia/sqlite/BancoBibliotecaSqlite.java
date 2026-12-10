@@ -1,3 +1,6 @@
+package br.com.biblioteca.persistencia.sqlite;
+
+import br.com.biblioteca.aplicacao.repositorio.FalhaArmazenamento;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -7,10 +10,10 @@ import java.util.Objects;
 import java.util.function.Supplier;
 
 /** Mantém a conexão e a transação compartilhadas pelos repositórios SQLite. */
-final class BancoBibliotecaSqlite implements AutoCloseable {
+public final class BancoBibliotecaSqlite implements AutoCloseable {
     private final Connection conexao;
 
-    BancoBibliotecaSqlite(Path arquivo) {
+    public BancoBibliotecaSqlite(Path arquivo) {
         Path caminho = Objects.requireNonNull(arquivo, "Caminho do banco obrigatório.")
                 .toAbsolutePath().normalize();
         conexao = abrir(caminho);

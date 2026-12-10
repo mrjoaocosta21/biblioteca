@@ -1,3 +1,8 @@
+package br.com.biblioteca.persistencia.sqlite;
+
+import br.com.biblioteca.aplicacao.repositorio.FalhaArmazenamento;
+import br.com.biblioteca.aplicacao.repositorio.RepositorioLivro;
+import br.com.biblioteca.dominio.Livro;
 import java.nio.file.Path;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -39,7 +44,7 @@ public final class RepositorioLivroSqlite implements RepositorioLivro, AutoClose
         this(new BancoBibliotecaSqlite(arquivo));
     }
 
-    RepositorioLivroSqlite(BancoBibliotecaSqlite banco) {
+    public RepositorioLivroSqlite(BancoBibliotecaSqlite banco) {
         this.banco = Objects.requireNonNull(banco);
     }
 
@@ -48,7 +53,7 @@ public final class RepositorioLivroSqlite implements RepositorioLivro, AutoClose
         Objects.requireNonNull(livro, "Livro obrigatório.");
         banco.acessar("Não foi possível salvar o livro no banco de dados.", conexao -> {
             try (PreparedStatement comando = conexao.prepareStatement(SALVAR)) {
-                comando.setInt(1, livro.getId());
+                comando.setString(1, livro.getId());
                 comando.setString(2, livro.getTitulo());
                 comando.setString(3, livro.getAutor());
                 comando.setString(4, livro.getCategoria());
@@ -62,10 +67,25 @@ public final class RepositorioLivroSqlite implements RepositorioLivro, AutoClose
     }
 
     @Override
-    public Optional<Livro> buscarPorId(int id) {
+    public boolean atualizarDados(Livro livro) {
+        Objects.requireNonNull(livro, "Livro obrigatório.");
+        return banco.acessar("Não foi possível atualizar o livro no banco de dados.", conexao -> {
+            try (PreparedStatement comando = conexao.prepareStatement(
+                    "UPDATE livros SET titulo = ?, autor = ?, categoria = ? WHERE id = ?")) {
+                comando.setString(1, livro.getTitulo());
+                comando.setString(2, livro.getAutor());
+                comando.setString(3, livro.getCategoria());
+                comando.setString(4, livro.getId());
+                return comando.executeUpdate() == 1;
+            }
+        });
+    }
+
+    @Override
+    public Optional<Livro> buscarPorId(String id) {
         return banco.acessar("Não foi possível buscar o livro no banco de dados.", conexao -> {
             try (PreparedStatement consulta = conexao.prepareStatement(CONSULTAR + " WHERE l.id = ?")) {
-                consulta.setInt(1, id);
+                consulta.setString(1, id);
                 try (ResultSet registros = consulta.executeQuery()) {
                     return registros.next() ? Optional.of(lerLivro(registros)) : Optional.empty();
                 }
@@ -88,10 +108,10 @@ public final class RepositorioLivroSqlite implements RepositorioLivro, AutoClose
     }
 
     @Override
-    public void excluir(int id) {
+    public void excluir(String id) {
         banco.acessar("Não foi possível excluir o livro do banco de dados.", conexao -> {
             try (PreparedStatement comando = conexao.prepareStatement("DELETE FROM livros WHERE id = ?")) {
-                comando.setInt(1, id);
+                comando.setString(1, id);
                 comando.executeUpdate();
                 return null;
             }
@@ -110,7 +130,7 @@ public final class RepositorioLivroSqlite implements RepositorioLivro, AutoClose
 
     private static Livro lerLivro(ResultSet registro) throws SQLException {
         try {
-            return Livro.restaurar(registro.getInt("id"), registro.getString("titulo"),
+            return Livro.restaurar(registro.getString("id"), registro.getString("titulo"),
                     registro.getString("autor"), registro.getString("categoria"),
                     registro.getBoolean("emprestado"));
         } catch (IllegalArgumentException e) {

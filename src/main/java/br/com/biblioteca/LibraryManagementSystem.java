@@ -1,3 +1,13 @@
+package br.com.biblioteca;
+
+import br.com.biblioteca.aplicacao.CirculacaoServico;
+import br.com.biblioteca.aplicacao.LivroServico;
+import br.com.biblioteca.aplicacao.repositorio.FalhaArmazenamento;
+import br.com.biblioteca.aplicacao.repositorio.RepositorioLivro;
+import br.com.biblioteca.console.MenuConsole;
+import br.com.biblioteca.persistencia.sqlite.BancoBibliotecaSqlite;
+import br.com.biblioteca.persistencia.sqlite.RepositorioCirculacaoSqlite;
+import br.com.biblioteca.persistencia.sqlite.RepositorioLivroSqlite;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.time.Clock;

@@ -2,19 +2,19 @@ document.querySelector("[data-focar]")?.focus();
 
 const formulario = document.querySelector("[data-envio]");
 if (formulario) {
-    const salvar = formulario.querySelector("[data-salvar]");
+    const enviar = formulario.querySelector("[data-enviar]");
     const progresso = formulario.querySelector("[data-progresso]");
-    const rotulo = salvar.textContent;
+    const rotulo = enviar.textContent;
 
     formulario.addEventListener("submit", () => {
-        salvar.disabled = true;
-        salvar.textContent = "Salvando…";
-        progresso.textContent = "Salvando livro.";
+        enviar.disabled = true;
+        enviar.textContent = enviar.dataset.pendente;
+        progresso.textContent = enviar.dataset.pendente;
     });
 
     window.addEventListener("pageshow", () => {
-        salvar.disabled = false;
-        salvar.textContent = rotulo;
+        enviar.disabled = false;
+        enviar.textContent = rotulo;
         progresso.textContent = "";
     });
 }

@@ -1,3 +1,11 @@
+package br.com.biblioteca.aplicacao;
+
+import br.com.biblioteca.aplicacao.repositorio.RepositorioCirculacao;
+import br.com.biblioteca.aplicacao.repositorio.RepositorioLivro;
+import br.com.biblioteca.dominio.DadosCadastro;
+import br.com.biblioteca.dominio.Emprestimo;
+import br.com.biblioteca.dominio.Leitor;
+import br.com.biblioteca.dominio.Livro;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;

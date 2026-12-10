@@ -1,3 +1,7 @@
+package br.com.biblioteca;
+
+import br.com.biblioteca.aplicacao.repositorio.RepositorioLivro;
+import br.com.biblioteca.dominio.Livro;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -6,7 +10,7 @@ import java.util.Optional;
 
 /** Armazena livros em memória, mantendo a ordem de cadastro. */
 public final class RepositorioLivroMemoria implements RepositorioLivro {
-    private final Map<Integer, Livro> livros = new LinkedHashMap<>();
+    private final Map<String, Livro> livros = new LinkedHashMap<>();
 
     @Override
     public synchronized void salvar(Livro livro) {
@@ -15,7 +19,14 @@ public final class RepositorioLivroMemoria implements RepositorioLivro {
     }
 
     @Override
-    public synchronized Optional<Livro> buscarPorId(int id) {
+    public synchronized boolean atualizarDados(Livro livro) {
+        Objects.requireNonNull(livro, "Livro obrigatório.");
+        return livros.computeIfPresent(livro.getId(),
+                (id, atual) -> atual.editar(livro.getTitulo(), livro.getAutor(), livro.getCategoria())) != null;
+    }
+
+    @Override
+    public synchronized Optional<Livro> buscarPorId(String id) {
         return Optional.ofNullable(livros.get(id));
     }
 
@@ -26,7 +37,7 @@ public final class RepositorioLivroMemoria implements RepositorioLivro {
     }
 
     @Override
-    public synchronized void excluir(int id) {
+    public synchronized void excluir(String id) {
         livros.remove(id);
     }
 }

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{estrutura :: pagina('Excluir livro', ~{::conteudo})}">
+<body>
+<main id="conteudo" class="container conteudo conteudo-formulario" tabindex="-1" th:fragment="conteudo">
+    <a class="voltar" th:href="@{/livros}"><span aria-hidden="true">←</span> Voltar ao catálogo</a>
+    <div class="titulo-pagina">
+        <h1>Excluir livro</h1>
+    </div>
+    <section class="painel cadastro" aria-labelledby="titulo-exclusao">
+        <p class="aviso aviso-erro" role="alert" th:if="${erroGeral}" th:text="${erroGeral}"
+           tabindex="-1" data-focar></p>
+        <h2 id="titulo-exclusao" th:text="${livro.titulo}"></h2>
+        <dl class="detalhes-livro">
+            <div><dt>ID</dt><dd th:text="${livro.id}"></dd></div>
+            <div><dt>Autor</dt><dd th:text="${livro.autor}"></dd></div>
+            <div><dt>Categoria</dt><dd th:text="${livro.categoria}"></dd></div>
+        </dl>
+        <form method="post" th:action="@{/livros/{id}/excluir(id=${livro.id})}"
+              th:unless="${livro.emprestado}" data-envio>
+            <input type="hidden" name="tituloConfirmado" th:value="${livro.titulo}">
+            <div class="cadastro-acoes">
+                <a class="botao botao-secundario" th:href="@{/livros}">Cancelar</a>
+                <button class="botao botao-perigo" type="submit" data-enviar data-pendente="Excluindo…">
+                    Confirmar exclusão
+                </button>
+                <span class="somente-leitura" role="status" data-progresso></span>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

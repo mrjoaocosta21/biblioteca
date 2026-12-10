@@ -1,3 +1,8 @@
+package br.com.biblioteca.aplicacao.repositorio;
+
+import br.com.biblioteca.dominio.Emprestimo;
+import br.com.biblioteca.dominio.Leitor;
+import br.com.biblioteca.dominio.Livro;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;

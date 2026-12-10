@@ -1,3 +1,10 @@
+package br.com.biblioteca.persistencia.sqlite;
+
+import br.com.biblioteca.aplicacao.repositorio.FalhaArmazenamento;
+import br.com.biblioteca.aplicacao.repositorio.RepositorioCirculacao;
+import br.com.biblioteca.dominio.Emprestimo;
+import br.com.biblioteca.dominio.Leitor;
+import br.com.biblioteca.dominio.Livro;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -9,7 +16,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /** Persiste leitores e empréstimos na mesma conexão do catálogo. */
-final class RepositorioCirculacaoSqlite implements RepositorioCirculacao {
+public final class RepositorioCirculacaoSqlite implements RepositorioCirculacao {
     private static final String CONSULTAR_EMPRESTIMOS = """
             SELECT e.id, e.livro_id, e.titulo_livro, e.leitor_id, l.nome,
                    e.retirado_em, e.devolvido_em
@@ -17,7 +24,7 @@ final class RepositorioCirculacaoSqlite implements RepositorioCirculacao {
             """;
     private final BancoBibliotecaSqlite banco;
 
-    RepositorioCirculacaoSqlite(BancoBibliotecaSqlite banco) {
+    public RepositorioCirculacaoSqlite(BancoBibliotecaSqlite banco) {
         this.banco = Objects.requireNonNull(banco);
     }
 

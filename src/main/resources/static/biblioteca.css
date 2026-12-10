@@ -7,6 +7,8 @@
     --verde-escuro: #15392e;
     --verde: #215b46;
     --verde-hover: #154732;
+    --vermelho: #922d28;
+    --vermelho-hover: #75211e;
     --linha: #dbe2d9;
     --borda-campo: #7f9084;
     --raio: 0.9rem;
@@ -160,7 +162,18 @@ h2 {
     background: var(--verde-hover);
 }
 
-.botao-primario:disabled {
+.botao-perigo {
+    border-color: var(--vermelho);
+    background: var(--vermelho);
+    color: #fff;
+}
+
+.botao-perigo:hover {
+    background: var(--vermelho-hover);
+}
+
+.botao-primario:disabled,
+.botao-perigo:disabled {
     border-color: #4a6558;
     background: #4a6558;
     cursor: wait;
@@ -228,6 +241,10 @@ input {
     color: var(--tinta);
 }
 
+input[readonly] {
+    background: #f0f3ed;
+}
+
 .busca input {
     flex: 1 1 7rem;
     max-width: 10.75rem;
@@ -277,7 +294,7 @@ input {
 }
 
 .tabela-acervo th:first-child {
-    width: 41%;
+    width: 34%;
 }
 
 .livro-id {
@@ -285,6 +302,24 @@ input {
     color: var(--texto-secundario);
     font-size: 0.84rem;
     font-variant-numeric: tabular-nums;
+}
+
+.livro-acoes > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.9rem;
+}
+
+.acao-livro {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 650;
+    text-underline-offset: 0.18em;
+}
+
+.acao-excluir {
+    color: var(--vermelho-hover);
 }
 
 .rotulo-movel {
@@ -372,6 +407,28 @@ input {
     gap: 1rem 1.25rem;
 }
 
+.cadastro h2 {
+    overflow-wrap: anywhere;
+}
+
+.detalhes-livro {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+    gap: 0.75rem 1.25rem;
+    margin: 1rem 0 0;
+}
+
+.detalhes-livro dt {
+    color: var(--texto-secundario);
+    font-size: 0.875rem;
+    font-weight: 650;
+}
+
+.detalhes-livro dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
 .cadastro-acoes {
     display: flex;
     flex-wrap: wrap;
@@ -381,7 +438,7 @@ input {
     border-top: 1px solid var(--linha);
 }
 
-@media (max-width: 38rem) {
+@media (max-width: 45rem) {
     .container {
         width: calc(100% - 1.5rem);
     }
@@ -425,7 +482,8 @@ input {
         grid-column: 1 / -1;
     }
 
-    .livro-situacao {
+    .livro-situacao,
+    .livro-acoes {
         grid-column: 1 / -1;
     }
 

@@ -21,7 +21,8 @@
                 <label for="busca-id">Buscar por ID</label>
                 <div class="busca-acoes">
                     <input id="busca-id" name="id" type="text" inputmode="numeric" autocomplete="off"
-                           th:value="${busca}" th:attr="aria-invalid=${erroBusca != null},
+                           title="Digite apenas dígitos de 0 a 9."
+                           th:value="${busca}" th:attr="pattern=${formatoId}, aria-invalid=${erroBusca != null},
                            aria-describedby=${erroBusca != null ? 'erro-busca' : null}">
                     <button class="botao botao-secundario" type="submit">Buscar</button>
                     <a class="link-limpar" th:if="${buscaAtiva}" th:href="@{/livros}">Limpar busca</a>
@@ -49,6 +50,7 @@
                     <th scope="col" role="columnheader">Autor</th>
                     <th scope="col" role="columnheader">Categoria</th>
                     <th scope="col" role="columnheader">Situação</th>
+                    <th scope="col" role="columnheader">Ações</th>
                 </tr>
             </thead>
             <tbody role="rowgroup">
@@ -69,6 +71,15 @@
                         <span class="rotulo-movel" aria-hidden="true">Situação</span>
                         <span class="situacao" th:classappend="${livro.emprestado} ? 'situacao-emprestado' : 'situacao-disponivel'"
                               th:text="${livro.emprestado ? 'Emprestado' : 'Disponível'}"></span>
+                    </td>
+                    <td role="cell" class="livro-acoes">
+                        <div>
+                            <a class="acao-livro" th:href="@{/livros/{id}/editar(id=${livro.id})}"
+                               th:attr="aria-label=${'Editar ' + livro.titulo + ', ID ' + livro.id}">Editar</a>
+                            <a class="acao-livro acao-excluir" th:unless="${livro.emprestado}"
+                               th:href="@{/livros/{id}/excluir(id=${livro.id})}"
+                               th:attr="aria-label=${'Excluir ' + livro.titulo + ', ID ' + livro.id}">Excluir</a>
+                        </div>
                     </td>
                 </tr>
             </tbody>

@@ -1,3 +1,16 @@
+package br.com.biblioteca;
+
+import br.com.biblioteca.aplicacao.CirculacaoServico;
+import br.com.biblioteca.aplicacao.LivroServico;
+import br.com.biblioteca.aplicacao.repositorio.FalhaArmazenamento;
+import br.com.biblioteca.aplicacao.repositorio.RepositorioLivro;
+import br.com.biblioteca.console.MenuConsole;
+import br.com.biblioteca.dominio.Emprestimo;
+import br.com.biblioteca.dominio.Leitor;
+import br.com.biblioteca.dominio.Livro;
+import br.com.biblioteca.persistencia.sqlite.BancoBibliotecaSqlite;
+import br.com.biblioteca.persistencia.sqlite.RepositorioCirculacaoSqlite;
+import br.com.biblioteca.persistencia.sqlite.RepositorioLivroSqlite;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
@@ -48,13 +61,16 @@ public final class TesteSistemaBiblioteca {
         testarComServico(pasta, "ID duplicado sem sobrescrever", this::impedirDuplicidade);
         testarComServico(pasta, "Busca de ID inexistente ou inválido", this::buscarInexistente);
         testarComServico(pasta, "Listagem em ordem e protegida", this::listarComSeguranca);
+        testarComServico(pasta, "Edição preserva o ID e a posição no catálogo", this::editarNoCatalogo);
         testarComMenu(pasta, "Empréstimo e devolução", this::emprestarEDevolver);
         testarComMenu(pasta, "Empréstimo e devolução inválidos", this::impedirTransicoesInvalidas);
         testarComMenu(pasta, "Exclusão protegida", this::excluirComSeguranca);
         testar("Instâncias isoladas", this::isolarRepositorios);
         testarComMenu(pasta, "Menu de cadastro, circulação e histórico", this::integrarMenu);
         testarComMenu(pasta, "Entradas inválidas e recuperação", this::recuperarEntradas);
+        testarComMenu(pasta, "ID do livro aceita dígitos e os dados preservam texto", this::validarIdDoLivroNoMenu);
         testarComMenu(pasta, "Cancelamento de exclusão", this::cancelarExclusao);
+        testarComMenu(pasta, "Edição pelo terminal com campos mantidos e interrupção de entrada", this::editarPeloMenu);
         testarComMenu(pasta, "Fim da entrada sem cadastro ou empréstimo parcial", this::encerrarEntrada);
         testarComMenu(pasta, "Fim da entrada antes da confirmação", this::encerrarConfirmacao);
         testarComMenu(pasta, "Cadastro e consulta de leitores", this::validarLeitores);
@@ -166,6 +182,21 @@ public final class TesteSistemaBiblioteca {
         verificar(lista.size() == 2 && servico.listar().size() == 3, "Snapshot independente");
     }
 
+    private void editarNoCatalogo(LivroServico servico) {
+        Livro original = cadastrar(servico, 20);
+        cadastrar(servico, 10);
+        esperar(IllegalArgumentException.class, () -> servico.editar(20, " ", "Autora", "Categoria"));
+        esperar(IllegalArgumentException.class, () -> servico.editar(99, "Título", "Autora", "Categoria"));
+        verificarLivro(servico.buscar(20), original);
+
+        Livro editado = servico.editar(20, "  Nova edição  ", "Autora", "Referência");
+        verificarLivro(editado, new Livro(20, "Nova edição", "Autora", "Referência"));
+        verificarLivro(servico.buscar(20), editado);
+        verificar(servico.listar().stream().map(Livro::getId).toList().equals(List.of(20, 10)),
+                "A edição deve preservar a ordem de cadastro");
+        verificar(original.getTitulo().equals("Java 20"), "O retrato original deve permanecer imutável");
+    }
+
     private void emprestarEDevolver(LivroServico servico, CirculacaoServico circulacao) {
         cadastrar(servico, 1);
         List<Livro> acervoAntes = servico.listar();
@@ -173,6 +204,10 @@ public final class TesteSistemaBiblioteca {
         circulacao.emprestar(1, 1);
         verificar(servico.buscar(1).isEmprestado(), "Empréstimo persistido");
         verificar(!acervoAntes.get(0).isEmprestado(), "A lista anterior preserva o estado dos livros");
+        servico.editar(1, "Título corrigido", "Autor", "Tecnologia");
+        verificar(servico.buscar(1).isEmprestado(), "A edição deve preservar o empréstimo ativo");
+        verificar(circulacao.historicoPorLivro(1).get(0).tituloLivro().equals("Java 1"),
+                "O histórico deve manter o título registrado na retirada");
         circulacao.devolver(1);
         verificar(!servico.buscar(1).isEmprestado(), "Devolução persistida");
     }
@@ -238,6 +273,29 @@ public final class TesteSistemaBiblioteca {
         String saida = simular(servico, circulacao, "6\n1\nn\n6\n1\nqualquer\n7\n");
         verificar(saida.contains("Exclusão cancelada.") && servico.listar().size() == 1,
                 "Somente s confirma exclusão");
+    }
+
+    private void validarIdDoLivroNoMenu(LivroServico servico, CirculacaoServico circulacao) {
+        String saida = simular(servico, circulacao, "1\n+21\n21.0\n 21 \n0\n2147483648\n0021\n"
+                + "1984\nGrupo 2 d'Ávila\nFicção 2\n3\n0021\n7\n");
+        verificar(saida.split("usando apenas dígitos", -1).length == 4, "Sinal, ponto e espaços devem ser rejeitados");
+        verificar(saida.contains("O ID deve ser positivo.") && saida.contains("2.147.483.647."),
+                "O ID deve estar dentro do intervalo de inteiros positivos");
+        verificar(saida.contains("Livro cadastrado com sucesso!") && saida.contains("1984"),
+                "O terminal deve aceitar o ID após a correção");
+        verificarLivro(servico.buscar(21), new Livro(21, "1984", "Grupo 2 d'Ávila", "Ficção 2"));
+    }
+
+    private void editarPeloMenu(LivroServico servico, CirculacaoServico circulacao) {
+        cadastrar(servico, 1);
+        String incompleto = simular(servico, circulacao, "12\n1\nAlteração incompleta\n");
+        verificar(incompleto.contains("Entrada encerrada."), "O menu deve tratar EOF durante a edição");
+        verificar(servico.buscar(1).getTitulo().equals("Java 1"), "Edição interrompida deve preservar o título");
+
+        String concluido = simular(servico, circulacao, "12\n1\nTítulo revisto\n\nLiteratura\n3\n1\n7\n");
+        verificar(concluido.contains("Livro atualizado com sucesso!") && concluido.contains("Título revisto"),
+                "A edição do terminal deve aparecer na consulta");
+        verificarLivro(servico.buscar(1), new Livro(1, "Título revisto", "Autor", "Literatura"));
     }
 
     private void encerrarEntrada(LivroServico servico, CirculacaoServico circulacao) {
@@ -501,36 +559,37 @@ public final class TesteSistemaBiblioteca {
             CirculacaoServico circulacao = novaCirculacao(banco, livros, RETIRADA);
             cadastrar(catalogo, 1);
             circulacao.cadastrarLeitor(1, "Ana");
-            executarSql(banco, """
+            executarSql(arquivo, """
                     CREATE TRIGGER rejeitar_emprestimo BEFORE INSERT ON emprestimos
                     BEGIN SELECT RAISE(ABORT, 'Falha de empréstimo'); END
                     """);
             esperar(FalhaArmazenamento.class, () -> circulacao.emprestar(1, 1));
             verificar(!catalogo.buscar(1).isEmprestado() && circulacao.historicoPorLivro(1).isEmpty(),
                     "O empréstimo rejeitado não altera a disponibilidade nem o histórico");
-            executarSql(banco, "DROP TRIGGER rejeitar_emprestimo");
+            executarSql(arquivo, "DROP TRIGGER rejeitar_emprestimo");
             circulacao.emprestar(1, 1);
 
-            executarSql(banco, """
+            executarSql(arquivo, """
                     CREATE TRIGGER rejeitar_devolucao BEFORE UPDATE ON emprestimos
                     BEGIN SELECT RAISE(ABORT, 'Falha de devolução'); END
                     """);
             esperar(FalhaArmazenamento.class, () -> circulacao.devolver(1));
             verificar(catalogo.buscar(1).isEmprestado() && circulacao.historicoPorLivro(1).get(0).devolucao() == null,
                     "Uma devolução rejeitada mantém o empréstimo ativo");
-            executarSql(banco, "DROP TRIGGER rejeitar_devolucao");
+            executarSql(arquivo, "DROP TRIGGER rejeitar_devolucao");
             circulacao.devolver(1);
             verificar(!catalogo.buscar(1).isEmprestado() && circulacao.historicoPorLivro(1).size() == 1,
                     "A devolução deve poder ser repetida após a falha");
         }
     }
 
-    private void executarSql(BancoBibliotecaSqlite banco, String sql) {
-        banco.acessar("Falha na preparação do teste.", conexao -> {
-            try (var comando = conexao.createStatement()) {
-                return comando.executeUpdate(sql);
-            }
-        });
+    private void executarSql(Path arquivo, String sql) {
+        try (var conexao = DriverManager.getConnection("jdbc:sqlite:" + arquivo.toUri().toASCIIString());
+             var comando = conexao.createStatement()) {
+            comando.executeUpdate(sql);
+        } catch (SQLException e) {
+            throw new AssertionError("Falha na preparação do teste.", e);
+        }
     }
 
     private static void verificarLivro(Livro atual, Livro esperado) {
