@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{estrutura :: pagina('Catálogo', ~{::conteudo})}">
+<body>
+<main id="conteudo" class="container conteudo" tabindex="-1" th:fragment="conteudo">
+    <div class="titulo-pagina">
+        <h1>Catálogo de livros</h1>
+        <a class="botao botao-primario" th:href="@{/livros/novo}">Cadastrar livro</a>
+    </div>
+
+    <p class="aviso aviso-sucesso" role="status" th:if="${sucesso}" th:text="${sucesso}"></p>
+
+    <section class="painel" aria-labelledby="titulos-do-acervo">
+        <div class="painel-controles">
+            <div class="painel-titulo">
+                <h2 id="titulos-do-acervo" th:text="${buscaAtiva ? 'Resultado da busca' : 'Acervo'}">Acervo</h2>
+                <p class="total" th:if="${!#lists.isEmpty(livros)}"
+                   th:text="${#lists.size(livros) == 1 ? '1 livro' : #lists.size(livros) + ' livros'}"></p>
+            </div>
+            <form class="busca" method="get" th:action="@{/livros}">
+                <label for="busca-id">Buscar por ID</label>
+                <div class="busca-acoes">
+                    <input id="busca-id" name="id" type="text" inputmode="numeric" autocomplete="off"
+                           th:value="${busca}" th:attr="aria-invalid=${erroBusca != null},
+                           aria-describedby=${erroBusca != null ? 'erro-busca' : null}">
+                    <button class="botao botao-secundario" type="submit">Buscar</button>
+                    <a class="link-limpar" th:if="${buscaAtiva}" th:href="@{/livros}">Limpar busca</a>
+                </div>
+                <p class="erro-campo" id="erro-busca" th:if="${erroBusca}" th:text="${erroBusca}"
+                   tabindex="-1" data-focar></p>
+            </form>
+        </div>
+
+        <div class="painel-estado" th:if="${erroGeral}">
+            <p role="alert" class="aviso aviso-erro" th:text="${erroGeral}" tabindex="-1" data-focar></p>
+        </div>
+        <div class="painel-estado" th:if="${semResultado}">
+            <p>Nenhum livro encontrado para o ID informado.</p>
+        </div>
+        <div class="painel-estado" th:if="${!buscaAtiva and erroGeral == null and #lists.isEmpty(livros)}">
+            <p>Nenhum livro cadastrado no acervo.</p>
+        </div>
+
+        <table class="tabela-acervo" role="table" aria-labelledby="titulos-do-acervo"
+               th:unless="${#lists.isEmpty(livros)}">
+            <thead role="rowgroup">
+                <tr role="row">
+                    <th scope="col" role="columnheader">Livro</th>
+                    <th scope="col" role="columnheader">Autor</th>
+                    <th scope="col" role="columnheader">Categoria</th>
+                    <th scope="col" role="columnheader">Situação</th>
+                </tr>
+            </thead>
+            <tbody role="rowgroup">
+                <tr role="row" th:each="livro : ${livros}">
+                    <td role="cell" class="livro-titulo">
+                        <strong th:text="${livro.titulo}"></strong>
+                        <span class="livro-id" th:text="${'ID ' + livro.id}"></span>
+                    </td>
+                    <td role="cell" class="livro-detalhe">
+                        <span class="rotulo-movel" aria-hidden="true">Autor</span>
+                        <span th:text="${livro.autor}"></span>
+                    </td>
+                    <td role="cell" class="livro-detalhe">
+                        <span class="rotulo-movel" aria-hidden="true">Categoria</span>
+                        <span th:text="${livro.categoria}"></span>
+                    </td>
+                    <td role="cell" class="livro-situacao">
+                        <span class="rotulo-movel" aria-hidden="true">Situação</span>
+                        <span class="situacao" th:classappend="${livro.emprestado} ? 'situacao-emprestado' : 'situacao-disponivel'"
+                              th:text="${livro.emprestado ? 'Emprestado' : 'Disponível'}"></span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>
