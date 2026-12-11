@@ -1,0 +1,25 @@
+{
+  "name": "sistema-de-gerenciamento-biblioteca",
+  "version": "5.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "dev": "nuxt dev --host 127.0.0.1",
+    "build": "nuxt build",
+    "start": "node scripts/iniciar.mjs",
+    "typecheck": "nuxt typecheck",
+    "test": "node --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "h3": "^1.15.11",
+    "nuxt": "^4.7.1",
+    "vue": "^3.5.0",
+    "vue-router": "^5.7.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "~5.9.0",
+    "vue-tsc": "^3.2.0"
+  }
+}

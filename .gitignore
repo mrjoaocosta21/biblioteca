@@ -1,9 +1,12 @@
-out/
-target/
 /biblioteca.db
 /biblioteca.db-journal
 /biblioteca.db-shm
 /biblioteca.db-wal
-*.class
 .idea/
 .vscode/
+node_modules/
+.nuxt/
+.output/
+.data/
+.env
+.env.*
